@@ -9,6 +9,7 @@ una vez al día, así que por mucho tráfico que tenga la página, BigQuery se c
 veces al día (10 consultas pequeñas cada vez) → muy por debajo de 1 TiB gratis al mes.
 """
 import os, threading, time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 import httpx
@@ -35,6 +36,8 @@ CONSULTAS = {
 
 _lock = threading.Lock()
 _cache: dict = {"t": 0.0, "datos": None}
+_estado = {"refrescando": False}
+CALENTAR_ANTES_SEG = 120   # el latido refresca cuando faltan 2 min para que venza
 
 
 class SinAnalitica(Exception):
@@ -75,26 +78,72 @@ def _consultar(h: dict, vista: str, extra: str) -> list[dict]:
     return filas_de(j)
 
 
+def _calcular() -> dict:
+    """Las 10 consultas EN PARALELO (~1-2 s en total en vez de >6 s seguidas)."""
+    from .gcp import token
+    h = {"Authorization": f"Bearer {token()}"}
+
+    def una(item):
+        clave, (vista, extra) = item
+        try:
+            return clave, _consultar(h, vista, extra), None
+        except Exception as e:
+            log.warning("Tablero: %s sin datos (%s)", vista, str(e)[:200])
+            return clave, [], clave
+
+    with ThreadPoolExecutor(max_workers=len(CONSULTAS)) as ex:
+        resultados = list(ex.map(una, CONSULTAS.items()))
+    incompletas = [c for _, _, c in resultados if c]
+    if len(incompletas) == len(CONSULTAS):
+        raise SinAnalitica("BigQuery no respondió")
+    return {"generado": datetime.now(timezone.utc).isoformat(timespec="seconds"), "cache_seg": CACHE_SEG,
+            "incompletas": incompletas, **{c: filas for c, filas, _ in resultados}}
+
+
+def _guardar(datos: dict):
+    with _lock:
+        _cache.update(t=time.time(), datos=datos)
+
+
+def _refrescar_en_fondo():
+    try:
+        _guardar(_calcular())
+    except Exception as e:
+        log.warning("Tablero: no se pudo refrescar (%s); se sigue mostrando la copia anterior", str(e)[:200])
+    finally:
+        _estado["refrescando"] = False
+
+
 def datos_tablero(forzar: bool = False) -> dict:
-    """Todas las vistas en un solo JSON, con caché en memoria. Lanza SinAnalitica si no hay BigQuery."""
+    """Un solo JSON con las vistas. Si la copia venció, se entrega la anterior y se refresca en segundo
+    plano (nadie espera a BigQuery salvo la primerísima vez). Lanza SinAnalitica si no hay BigQuery."""
     if not BQ_PROYECTO:
         raise SinAnalitica("BigQuery no configurado en este nodo")
+    if not forzar:
+        with _lock:
+            datos, edad = _cache["datos"], time.time() - _cache["t"]
+            if datos:
+                if edad >= CACHE_SEG and not _estado["refrescando"]:
+                    _estado["refrescando"] = True
+                    threading.Thread(target=_refrescar_en_fondo, daemon=True).start()
+                return datos
+    nuevo = _calcular()
+    _guardar(nuevo)
+    return nuevo
+
+
+def calentar() -> bool:
+    """Lo llama el latido (cada minuto): refresca la copia si no hay o si vence en menos de 2 min,
+    para que ningún visitante encuentre la caché vacía. Devuelve True si refrescó."""
+    if not BQ_PROYECTO:
+        return False
     with _lock:
-        if not forzar and _cache["datos"] and time.time() - _cache["t"] < CACHE_SEG:
-            return _cache["datos"]
-        from .gcp import token
-        h = {"Authorization": f"Bearer {token()}"}
-        datos, incompletas = {}, []
-        for clave, (vista, extra) in CONSULTAS.items():
-            try:
-                datos[clave] = _consultar(h, vista, extra)
-            except Exception as e:
-                log.warning("Tablero: %s sin datos (%s)", vista, str(e)[:200])
-                datos[clave] = []
-                incompletas.append(clave)
-        if len(incompletas) == len(CONSULTAS):
-            raise SinAnalitica("BigQuery no respondió")
-        res = {"generado": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-               "cache_seg": CACHE_SEG, "incompletas": incompletas, **datos}
-        _cache.update(t=time.time(), datos=res)
-        return res
+        vacia, edad = _cache["datos"] is None, time.time() - _cache["t"]
+    if not vacia and edad < CACHE_SEG - CALENTAR_ANTES_SEG:
+        return False
+    try:
+        datos_tablero(forzar=True)
+        return True
+    except Exception as e:
+        log.warning("Tablero: calentar falló (%s)", str(e)[:200])
+        return False

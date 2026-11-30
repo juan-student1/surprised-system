@@ -140,3 +140,4 @@ Lo que pide `18_EXPO.md` §4. Todo de solo lectura contra el código, y contra *
 
 **Tablero `/tablero` (2026‑11‑30):** nueva ruta pública `GET /api/analitica` — solo lectura de vistas agregadas y enmascaradas; SQL armado solo con constantes (probado); caché de 1 h (BigQuery como máximo ~24 veces al día); pasa por la puerta única (403 directo al nodo, probado); 404 en JP, 503 si BigQuery falla. 8 pruebas nuevas (130 en total).
 
+**Disponibilidad del tablero (2026‑11‑30):** con la caché vacía, las 10 consultas seguidas a BigQuery superaban los 6 s del gateway → JE marcado caído 30 s para todo el sitio. Corregido: consultas en paralelo, copia vigente con refresco en segundo plano, calentamiento en el latido y `/api/analitica` como ruta lenta en el Worker (3 pruebas nuevas, 133 en total).

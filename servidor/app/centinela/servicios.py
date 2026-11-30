@@ -127,7 +127,12 @@ def tareas_programadas() -> dict:
     if db:
         try: enviados = vaciar_bandeja()
         except Exception as e: log.warning("Sincronización falló: %s", e)
-    return {"db": db, "sincronizados": enviados, "ollama": ollama_disponible(True)}
+    try:
+        from .analitica import calentar   # mantiene caliente la copia del tablero (/api/analitica)
+        tablero = calentar()
+    except Exception as e:
+        log.warning("Tablero: %s", e); tablero = False
+    return {"db": db, "sincronizados": enviados, "ollama": ollama_disponible(True), "tablero_refrescado": tablero}
 
 async def latido():
     import psutil
