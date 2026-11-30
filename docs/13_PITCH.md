@@ -2,7 +2,7 @@
 
 > **En vivo:** https://centinela.juan-gallego-sec.workers.dev · **Duración:** 12 min + preguntas
 > **Quién habla:** **JE** arquitectura · **JP** seguridad · **JM** ventas. Cada bloque dice quién lo explica y qué muestra.
-> Actualizado: 2026‑11‑26 (Cloud Run, Cloud SQL, IAM, IA híbrida con Gemini, analítica en BigQuery/Looker).
+> Actualizado: 2026‑11‑26 (Cloud Run, Cloud SQL, IAM, IA híbrida con Gemini, analítica en BigQuery con tablero propio `/tablero`).
 
 ---
 
@@ -35,7 +35,7 @@ Usuarios (web · Telegram · Android)
    🟢 JE · Google Cloud Run         🟠 JP · VM de JP (otra red)
         ╲                          ╱
    🗄️ Cloud SQL Postgres 17 ── solo con identidad IAM (conector obligatorio)
-   ⏰ Cloud Scheduler (OIDC) → latido cada minuto · exportación diaria → 📊 BigQuery → Looker Studio
+   ⏰ Cloud Scheduler (OIDC) → latido cada minuto · exportación diaria → 📊 BigQuery → API con caché → 📈 /tablero
    🧠 IA: Ollama en el Lenovo (Tailscale) → ✨ Gemini en Vertex AI solo de respaldo, con topes
 ```
 **Decisiones para defender** (ADR completos en [`roles/JE_ARQUITECTURA.md`](roles/JE_ARQUITECTURA.md)):
@@ -44,7 +44,7 @@ Usuarios (web · Telegram · Android)
 3. **Cloud SQL con conector obligatorio:** una contraseña robada sola no sirve; hace falta identidad de Google. La alta disponibilidad la da el clúster JE/JP, no una réplica cara.
 4. **Respaldo heterogéneo:** JP está en otra máquina y otro internet; si cae Google Cloud Run, JP sigue.
 5. **IA híbrida:** primero local (gratis y privada); Gemini solo si el Lenovo no responde, con tope de 20 llamadas/hora y 100/día.
-6. **Analítica aparte de producción:** Looker no toca la base; JE exporta agregados anónimos a BigQuery una vez al día (costo 0).
+6. **Analítica aparte de producción:** el tablero no toca la base; JE exporta agregados anónimos a BigQuery una vez al día (costo 0).
 7. **Costo total ≈ 11 USD/mes** (casi todo es la base de datos).
 
 **Muestra:** panel `/admin` → pestaña **Arquitectura** (todas las piezas en verde, con su explicación).
@@ -77,10 +77,10 @@ Usuarios (web · Telegram · Android)
 | 4 | **Llamada real:** alguien llama al celular con la app → notificación + la llamada aparece en la web | JE |
 | 5 | **Failover:** panel → *Detener JE* → web, chat y bot siguen, atendidos por **JP**; pestaña Arquitectura en rojo/verde; *Reactivar JE* | JE + JP |
 | 6 | Panel → **IA** → *Detectar campañas* (análisis profundo a demanda) | JE |
-| 7 | **Looker Studio:** portada con KPIs, mapa y tipos de fraude, explicados para no técnicos | JM |
+| 7 | **Tablero** (https://centinela.juan-gallego-sec.workers.dev/tablero): cifras de 30 días, tendencia, tipos de fraude, origen, top números, ataques bloqueados e IA, explicados para no técnicos | JM |
 | 8 | Panel → **Ventas**: el lead que entró por "Para empresas" | JM |
 
-**Plan B:** celular con datos como hotspot; video grabado del failover del día anterior; capturas del panel de Looker.
+**Plan B:** celular con datos como hotspot; video grabado del failover del día anterior; capturas del panel y del tablero.
 
 ## 7. Cierre (30 s) — [JE]
 *"Cada reporte protege a la siguiente persona. Centinela convierte una mala experiencia individual en un aviso para todos, cuesta 11 dólares al mes y no se cae."* → Preguntas.
@@ -106,12 +106,13 @@ Usuarios (web · Telegram · Android)
 Cada integrante tiene su apartado en la web, pensado para mostrarlo en pantalla mientras habla:
 - **JE** → https://centinela.juan-gallego-sec.workers.dev/arquitectura (estado en vivo de JE y JP, diagrama, tolerancia a fallos, ADR, costos).
 - **JP** → https://centinela.juan-gallego-sec.workers.dev/seguridad (capas de defensa, STRIDE, OWASP API Top 10, privacidad, pruebas y auditorías).
+- **JE + JM** → https://centinela.juan-gallego-sec.workers.dev/tablero (tablero de la comunidad, desde BigQuery).
 - **JM** → https://centinela.juan-gallego-sec.workers.dev/empresas (problema con fuentes, soluciones por sector, planes, mercado, piloto, preguntas).
 
 ## Antes de exponer (checklist)
 - [ ] `/gateway/estado` con JE y JP `online: true` (JP con bloque 2 y Cloud SQL, `12_PRUEBA_CON_JP.md`).
 - [ ] Lenovo prendido, cargando y sin suspenderse (`11_LENOVO_IA.md` paso 8).
 - [ ] Vertex encendido y probado (`16_VERTEX_AI.md` §5) y cupo de Gemini en el panel.
-- [ ] Looker Studio con datos del día (`17_LOOKER_STUDIO.md`) y enlace de solo lectura listo.
+- [ ] `/tablero` cargando con los datos del día.
 - [ ] Ensayo completo del failover el día anterior, grabado.
 - [ ] JM confirmó la fuente de cada cifra que va a decir.

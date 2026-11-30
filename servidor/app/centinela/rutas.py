@@ -2,7 +2,7 @@
 import hmac, json, os, re, unicodedata
 from datetime import datetime, timezone
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Request
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse
 from pydantic import BaseModel, Field
 
 from .config import NODO, ROL, VERSION, INICIO, CAT_TXT, EMOJI, LLAMADAS_TOKEN, CONTROL_TOKEN, BOT_SECRET, MANTENIMIENTO, CONSEJOS, TAREAS_SA, TAREAS_AUDIENCIA, BQ_PROYECTO, log
@@ -11,6 +11,7 @@ from .utilidades import normalizar, ip_cliente, metricas, formato, enmascarar, t
 from .ia import ollama_disponible, ia_disponible, ia_generar, vertex_cupo, SinIA, VERTEX_ACTIVO
 from .analisis import analisis_profundo, TIPOS as TIPOS_ANALISIS
 from .exportar import exportar as exportar_bq, resumen_por_tabla
+from .analitica import datos_tablero, SinAnalitica
 from .servicios import registrar_reporte, telegram_enviar, tareas_programadas, _exceso
 from . import auth as authmod
 
@@ -195,6 +196,16 @@ def registrar(app: FastAPI):
         if not TAREAS_SA: raise HTTPException(404, "No encontrado")
         _verificar_oidc(request)
         return {"ok": True, "nodo": NODO, **tareas_programadas()}
+
+    @app.get("/api/analitica")
+    def analitica_publica():
+        # Tablero público (/tablero): vistas de BigQuery, agregadas y anónimas, con caché de 1 h en el nodo.
+        # JP no tiene BigQuery → 404; si BigQuery falla en JE → 503 (el gateway prueba el otro nodo).
+        try: datos = datos_tablero()
+        except SinAnalitica as e:
+            if not BQ_PROYECTO: raise HTTPException(404, "Analítica no disponible en este nodo")
+            log.warning("Tablero sin datos: %s", e); raise HTTPException(503, "Analítica no disponible")
+        return JSONResponse({"nodo": NODO, **datos}, headers={"Cache-Control": "public, max-age=300"})
 
     @app.post("/tareas/exportar")
     def tarea_exportar(request: Request):

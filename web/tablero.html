@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tablero · Centinela</title>
+<meta name="description" content="Tablero de Centinela: reportes de la comunidad, tipos de fraude, origen de las llamadas, números más reportados, salud del clúster, seguridad e IA. Datos agregados y anónimos desde BigQuery.">
+<meta name="theme-color" content="#16203A">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7z' fill='%232346D8'/%3E%3Cpath d='M11 16.5l3.5 3.5L21 13' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/paginas.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="barra">
+  <a class="marca" href="/" aria-label="Centinela, inicio">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5.1 13.4 12 15 6.9-1.6 12-7.5 12-15V7z"/><path class="check" d="M11 16.5l3.5 3.5L21 13"/></svg>
+    Centinela
+  </a>
+  <nav class="menu-nav" aria-label="Principal">
+    <button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu">Menú</button>
+    <div class="menu" id="menu" popover="auto">
+      <a href="/">Consultar un número</a>
+      <a href="/tablero" aria-current="page">Tablero</a>
+      <a href="/arquitectura">Arquitectura</a>
+      <a href="/seguridad">Seguridad</a>
+      <a href="/empresas">Empresas</a>
+      <a href="/admin" rel="noopener">Panel admin</a>
+      <button class="tema-btn" id="tema-btn" type="button" title="Cambiar tema claro/oscuro" aria-pressed="false">Tema</button>
+    </div>
+  </nav>
+  <a class="pulso" href="/arquitectura#estado" id="pulso">
+    <span class="punto"></span><span id="pulso-txt" aria-live="polite">Conectando…</span>
+  </a>
+</header>
+
+<main id="contenido" class="viz">
+  <section class="doc-hero" aria-labelledby="titulo">
+    <ol class="doc-miga" aria-label="Ruta"><li><a href="/">Centinela</a></li><li>Plataforma</li><li aria-current="page">Tablero</li></ol>
+    <p class="doc-eti">Analítica · Tablero de la comunidad</p>
+    <h1 id="titulo">Lo que la comunidad está reportando</h1>
+    <p class="doc-lead">Tendencias, tipos de fraude, de dónde vienen las llamadas y cómo responde el sistema. Los datos salen de Cloud SQL una vez al día hacia BigQuery, agregados y anónimos: aquí no hay números completos, nombres ni direcciones IP.</p>
+    <ul class="doc-meta">
+      <li>Fuente: <b>BigQuery · centinela_analitica</b></li>
+      <li>Actualización: <b>diaria, 1:15 a. m.</b></li>
+      <li>Consultado: <b id="t-generado">—</b></li>
+    </ul>
+    <ul class="kpis" id="kpis" aria-label="Cifras de los últimos 30 días">
+      <li><strong>—</strong><span>Cargando cifras…</span></li>
+    </ul>
+    <p class="estado-datos" id="estado-datos" role="status"></p>
+  </section>
+
+  <div class="doc-cuerpo">
+    <aside class="doc-indice" aria-label="Índice">
+      <p>En este tablero</p>
+      <nav aria-label="En este tablero">
+        <ol>
+          <li><a href="#tendencia">Tendencia</a></li>
+          <li><a href="#fraude">Tipos de fraude y canales</a></li>
+          <li><a href="#origen">Origen de las llamadas</a></li>
+          <li><a href="#numeros">Números más reportados</a></li>
+          <li><a href="#cluster">Salud del clúster</a></li>
+          <li><a href="#seguridad-t">Ataques bloqueados</a></li>
+          <li><a href="#ia">IA y costos</a></li>
+          <li><a href="#metodo">Cómo se calcula</a></li>
+        </ol>
+      </nav>
+      <div class="doc-responsable"><b>Datos: JE · Presentación: JM</b>Pipeline Cloud SQL → BigQuery → API → este tablero.</div>
+    </aside>
+
+    <article class="doc-contenido">
+      <section class="doc-sec" id="tendencia" aria-labelledby="h-tendencia">
+        <h2 id="h-tendencia">Tendencia</h2>
+        <p class="sub">Cada columna es un día. La línea suaviza los altibajos: si sube varios días seguidos, hay más intentos de estafa que de costumbre.</p>
+        <div class="panel">
+          <div class="panel-cab">
+            <div><h3>Reportes por día</h3><p id="tend-resumen">—</p></div>
+            <div class="rango" role="group" aria-label="Período">
+              <button type="button" data-dias="14" aria-pressed="false">14 días</button>
+              <button type="button" data-dias="30" aria-pressed="true">30 días</button>
+              <button type="button" data-dias="90" aria-pressed="false">90 días</button>
+            </div>
+          </div>
+          <div class="grafico" id="g-tendencia"></div>
+        </div>
+      </section>
+
+      <section class="doc-sec" id="fraude" aria-labelledby="h-fraude">
+        <h2 id="h-fraude">Tipos de fraude y canales</h2>
+        <p class="sub">Qué tipo de estafa es más común y por dónde llegan los reportes (últimos 30 días). Cuando la persona solo describe la llamada, la IA decide el tipo de fraude.</p>
+        <div class="panel-grid">
+          <div class="panel"><div class="panel-cab"><div><h3>Tipos de fraude</h3><p id="cat-resumen">—</p></div></div><div id="g-categorias"></div></div>
+          <div class="panel"><div class="panel-cab"><div><h3>Canales</h3><p>Web, Telegram o la app del celular</p></div></div><div id="g-canales"></div></div>
+        </div>
+      </section>
+
+      <section class="doc-sec" id="origen" aria-labelledby="h-origen">
+        <h2 id="h-origen">Origen de las llamadas</h2>
+        <p class="sub">En Colombia solo los fijos dicen la región (601 Bogotá, 604 Medellín…); los celulares no dicen dónde está quien llama. Afuera, los prefijos del Caribe y de África occidental son típicos del <i>wangiri</i>: te timbran una vez para que devuelvas la llamada a tarifa internacional.</p>
+        <div class="panel-grid">
+          <div class="panel"><div class="panel-cab"><div><h3>Fijos de Colombia</h3><p>Por región</p></div></div><div id="g-fijos"></div></div>
+          <div class="panel"><div class="panel-cab"><div><h3>Celulares</h3><p>Por los 3 primeros dígitos</p></div></div><div id="g-celulares"></div></div>
+          <div class="panel"><div class="panel-cab"><div><h3>Internacionales</h3><p>Por país</p></div></div><div id="g-internacional"></div></div>
+        </div>
+      </section>
+
+      <section class="doc-sec" id="numeros" aria-labelledby="h-numeros">
+        <h2 id="h-numeros">Números más reportados</h2>
+        <p class="sub">Los que más personas distintas reportaron en 30 días. Se muestran ocultos a propósito: este tablero es para entender el problema, no para exponer a nadie. Para consultar un número completo, usa la <a href="/">consulta</a> o el bot.</p>
+        <div class="tabla-scroll">
+          <table class="tabla-doc">
+            <thead><tr><th scope="col">#</th><th scope="col">Número</th><th scope="col">País</th><th scope="col">Tipo</th><th scope="col" class="num">Reportes</th><th scope="col">Riesgo actual</th></tr></thead>
+            <tbody id="t-top"><tr><td colspan="6">Cargando…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="doc-sec" id="cluster" aria-labelledby="h-cluster">
+        <h2 id="h-cluster">Salud del clúster</h2>
+        <p class="sub">Eventos de los dos servidores. Un <i>failover</i> de demostración es cuando apagamos JE a propósito y JP sigue atendiendo sin que nadie lo note. Estado en vivo: <a href="/arquitectura#estado">Arquitectura</a>.</p>
+        <div class="panel">
+          <div class="panel-cab"><div><h3>Eventos por día</h3><p id="clu-resumen">Últimos 30 días</p></div></div>
+          <div class="grafico" id="g-cluster"></div>
+        </div>
+      </section>
+
+      <section class="doc-sec" id="seguridad-t" aria-labelledby="h-seguridad">
+        <h2 id="h-seguridad">Ataques bloqueados</h2>
+        <p class="sub">Peticiones que el sistema rechazó: sin credenciales (401), intentando saltarse la puerta de entrada (403) o mandando demasiadas peticiones (429). Detalle de las defensas: <a href="/seguridad">Seguridad</a>.</p>
+        <div class="panel">
+          <div class="panel-cab"><div><h3>Bloqueos por día</h3><p id="seg-resumen">Últimos 30 días</p></div></div>
+          <div class="grafico" id="g-seguridad"></div>
+        </div>
+      </section>
+
+      <section class="doc-sec" id="ia" aria-labelledby="h-ia">
+        <h2 id="h-ia">IA y costos</h2>
+        <p class="sub">La IA corre primero gratis en un equipo propio (Ollama). Solo si no responde se usa Gemini en Google Cloud, con topes por hora y por día para que la factura nunca se dispare.</p>
+        <ul class="kpis" id="ia-kpis" aria-label="Uso de IA en 30 días"></ul>
+        <div class="panel">
+          <div class="panel-cab"><div><h3>Respuestas de la IA por día y proveedor</h3><p>Últimos 30 días</p></div></div>
+          <div class="grafico" id="g-ia"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-cab"><div><h3>Costo mensual de la infraestructura</h3><p>Estimado por recurso</p></div></div>
+          <div class="tabla-scroll">
+            <table class="tabla-doc">
+              <thead><tr><th scope="col">Recurso</th><th scope="col">Proveedor</th><th scope="col" class="num">USD / mes</th><th scope="col">Nota</th></tr></thead>
+              <tbody id="t-costos"><tr><td colspan="4">Cargando…</td></tr></tbody>
+              <tfoot><tr><td colspan="2">Total estimado</td><td class="num" id="t-costos-total">—</td><td></td></tr></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-sec" id="metodo" aria-labelledby="h-metodo">
+        <h2 id="h-metodo">Cómo se calcula</h2>
+        <ol class="pasos">
+          <li><b>Una vez al día</b><span>Cloud Scheduler llama a JE con un token firmado por Google; JE recalcula los agregados desde Cloud SQL.</span></li>
+          <li><b>Solo conteos y números enmascarados</b><span>Nunca salen IP, identificadores de quien reporta, descripciones, solicitudes de empresas ni números completos.</span></li>
+          <li><b>BigQuery guarda la historia</b><span>Tablas por día y vistas listas para consultar, dentro del nivel gratuito.</span></li>
+          <li><b>Este tablero</b><span>Una sola consulta a la API, que guarda el resultado una hora: rápido para quien lo mira y sin costo extra.</span></li>
+        </ol>
+      </section>
+    </article>
+  </div>
+</main>
+
+<footer class="pie-doc">
+  <div>
+    <p><b>Centinela</b> · Antes de contestar, sabe quién te llama.</p>
+    <p>Hecho por JE, JP y JM · Ingeniería de Sistemas · Uniremington · 2026</p>
+  </div>
+  <nav aria-label="Producto"><h2>Producto</h2><ul><li><a href="/">Consultar un número</a></li><li><a href="/#reportar">Reportar una llamada</a></li><li><a href="/tablero">Tablero</a></li><li><a href="/#app">App Android</a></li></ul></nav>
+  <nav aria-label="Plataforma"><h2>Plataforma</h2><ul><li><a href="/arquitectura">Arquitectura</a></li><li><a href="/seguridad">Seguridad</a></li><li><a href="/arquitectura#estado">Estado en vivo</a></li><li><a href="https://github.com/juan-student1/surprised-system">Código en GitHub</a></li></ul></nav>
+  <nav aria-label="Empresas"><h2>Empresas</h2><ul><li><a href="/empresas">Soluciones</a></li><li><a href="/empresas#planes">Planes</a></li><li><a href="/empresas#piloto">Piloto</a></li><li><a href="/#empresas">Hablar con ventas</a></li></ul></nav>
+</footer>
+
+<script src="/paginas.js"></script>
+<script src="/tablero.js"></script>
+</body>
+</html>

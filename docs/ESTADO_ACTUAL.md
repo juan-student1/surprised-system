@@ -1,7 +1,7 @@
 # Estado actual de CENTINELA
 
 > Tablero vivo. **Se actualiza al final de cada sesión** (en cualquiera de los dos equipos) con commit y push.
-> Última actualización: **2026‑11‑27** · rama: `security/cabeceras-y-ataques` · **expo: martes 2026‑12‑01** → [`18_EXPO.md`](18_EXPO.md)
+> Última actualización: **2026‑11‑30** · rama: `feat/tablero-analitica` · **expo: martes 2026‑12‑01** → [`18_EXPO.md`](18_EXPO.md)
 
 ## Hecho ✅
 | Qué | Cuándo | Responsable |
@@ -21,16 +21,17 @@
 | Guía de la expo [`18_EXPO.md`](18_EXPO.md) (PR #10, merge) | 2026‑11‑26 | JE |
 | **Apartados por rol en la web** `/arquitectura` (JE), `/seguridad` (JP), `/empresas` (JM) — PR #11, desplegado | 2026‑11‑27 | JE |
 | Verificación de código (Tarea A): gitleaks 0, trivy 0, pytest 122/122, ruff y shellcheck sin avisos; semgrep solo falsos positivos (doc 14) | 2026‑11‑27 | JE |
+| Cabeceras `Permissions-Policy` y COOP + `ataques.sh` corregido (PR #12, desplegado, 9/9) | 2026‑11‑27 | JE |
 
 ## En curso 🔄
 | Qué | Rama / PR | Responsable |
 |---|---|---|
-| Verificación final (Tarea A): cabeceras `Permissions-Policy` y COOP, `ataques.sh` corregido, resultados en doc 14. Falta: merge, `wrangler deploy` con ok de Juan y Lighthouse/Observatory en su navegador | `security/cabeceras-y-ataques` | JE |
+| **Tablero propio `/tablero`** (reemplaza a Looker Studio): `GET /api/analitica` lee las vistas de BigQuery con caché de 1 h; página con cifras, tendencia, fraude, origen, top números, clúster, seguridad, IA y costos | `feat/tablero-analitica` | JE |
 
 ## Pendiente ⏳
 | # | Qué | Origen | Responsable | Bloquea |
 |---|---|---|---|---|
-| 1 | **Panel de Looker Studio** (`17_LOOKER_STUDIO.md` §5) + enlace de solo lectura | Fase 4 | JE | Expo |
+| 1 | **Desplegar el tablero:** merge del PR, `nube/05_desplegar.sh` (JE, Cloud Shell) y `npx wrangler deploy`, con ok de Juan | 2026‑11‑30 | JE | Expo |
 | 2 | **Verificación final en el PC de mesa**: `auditar .`, Lighthouse, Observatory (`18_EXPO.md` §4); hallazgos a doc 14 | Fase 5 | JE | Expo |
 | 4 | Borrar el lead de prueba #1; correo de JP para `09_lectura_jp.sh` (opcional) | Fase 2 | JE | — |
 | 5 | C6: ACL de Tailscale con `tag:centinela-run` + llave con tag + `TS_TAGS=… nube/05_desplegar.sh` | doc 15 §2.6 | JE | — |
@@ -40,11 +41,12 @@
 | 9 | **Cierre del curso:** revocar token del bot, llave JSON de `centinela-jp`, llave de Tailscale, roles de lectura de JP; cerrar proyecto GCP | doc 00 §7 | JE | Diciembre |
 
 ## ▶️ Próxima sesión (empezar aquí)
-**Todo el sistema está en producción y JP está listo.** Falta para la expo del martes 2026‑12‑01 ([`18_EXPO.md`](18_EXPO.md)):
-1. **Tarea A:** merge de `security/cabeceras-y-ataques` y `wrangler deploy` (con ok); correr `ataques.sh` de nuevo; Lighthouse, Observatory, SSL Labs y PWA en el navegador de Juan → resultados a doc 14. JP y JM revisan su página.
-2. **Looker Studio** (`17_LOOKER_STUDIO.md` §5) y su enlace de solo lectura en README y doc 13.
+**Expo: martes 2026‑12‑01.** Falta:
+1. **Desplegar el tablero:** merge de `feat/tablero-analitica`; en Cloud Shell `cd ~/surprised-system && git pull && bash nube/05_desplegar.sh` (JE con `/api/analitica`); luego `cd gateway && npx wrangler deploy` (página `/tablero`). Comprobar `/tablero` en escritorio y celular.
+2. Opcional: Lighthouse/Observatory en el navegador (doc 14).
 
 ## Notas de la última sesión
+- Sesión 2026‑11‑30 (PC de mesa): Juan decidió no usar Looker Studio (quedan las 11 fuentes de datos creadas). Tablero propio `/tablero` con `GET /api/analitica` (BigQuery REST + caché 1 h), gráficos SVG propios con la paleta validada (skill dataviz), probado con jsdom (sin errores) y 8 tests nuevos (130).
 - Sesión 2026‑11‑27 (PC de mesa): PR #11 mergeado y desplegado (apartados por rol en producción). Tarea A: herramientas de código limpias; `ataques.sh` tenía dos fallas del guion (orden del flood y fuerza bruta sin `Sec-Fetch-Site`), corregidas; se agregan `Permissions-Policy` y COOP. `shellcheck` no está instalado en el sistema: se usó `shellcheck-py` en un venv. Chrome headless no arranca en el PC de mesa (Lighthouse por DevTools).
 - Sesión 2026‑11‑26 noche (PC de mesa): apartados profesionales por rol en la web (páginas estáticas servidas por el mismo Worker, misma CSP, sin dependencias nuevas): `web/arquitectura.html`, `web/seguridad.html`, `web/empresas.html`, `web/paginas.css`, `web/paginas.js`. La página de seguridad es pública: describe controles sin detalles explotables.
 - Sesión 2026‑11‑26 tarde: JP conectado y verificado (v1.8.0, Cloud SQL, secretos, 403 directo). Guía de la expo en `18_EXPO.md`. Doc 08 marcado como histórico. JP confirmó la hora sincronizada. Sin ensayo formal (decisión de Juan).

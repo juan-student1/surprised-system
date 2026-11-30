@@ -26,7 +26,7 @@
 ## 2 · Lo que falta antes del martes ⏳
 | # | Qué | Quién | Cuándo |
 |---|---|---|---|
-| 1 | **Panel de Looker Studio** (7 páginas, [`17_LOOKER_STUDIO.md`](17_LOOKER_STUDIO.md) §5) + enlace de solo lectura | JE | Antes del martes |
+| 1 | ~~Panel de Looker Studio~~ → **Tablero propio** https://centinela.juan-gallego-sec.workers.dev/tablero (BigQuery por `/api/analitica`) | JE | ✅ 2026‑11‑30 (falta desplegar JE y gateway) |
 | 2 | **Verificación final en el PC de mesa** (auditoría de seguridad + web moderna, §4) | JE | Antes del martes |
 
 ✔ Hecho el 2026‑11‑26: JP con la hora sincronizada; fuente del 71 % verificada: DataCrédito Experian 2026, "en el último año" (`roles/JM_VENTAS.md` [4]).
@@ -36,8 +36,8 @@
 - [ ] JP: VM **prendida desde el arranque** (no suspendida), `curl -s localhost:8000/health` → `"db":true`.
 - [ ] Lenovo prendido, conectado a la corriente y sin suspenderse ([`11_LENOVO_IA.md`](11_LENOVO_IA.md) paso 8).
 - [ ] Celular con la app *Centinela llamadas* cargado; otro celular listo para llamarlo.
-- [ ] Looker con los datos del día (la exportación corre a la 01:15).
-- [ ] Capturas del panel y de Looker en el portátil y en un celular (plan B).
+- [ ] `/tablero` con los datos del día (la exportación corre a la 01:15; el tablero guarda 1 h en caché).
+- [ ] Capturas del panel y del tablero en el portátil y en un celular (plan B).
 
 ### 30 min antes (en el salón)
 ```bash
@@ -46,7 +46,7 @@ curl -s $GW/gateway/estado          # JE y JP online:true, activo JE, los dos db
 curl -s -o /dev/null -w "%{http_code}\n" https://centinela-jp.tailaf5c0b.ts.net/api/stats   # 403
 ```
 - [ ] Panel `/admin` abierto con sesión iniciada (dura 20 min: volver a entrar justo antes de la demo).
-- [ ] Pestañas abiertas: web, panel (Arquitectura), Looker, Telegram.
+- [ ] Pestañas abiertas: web, `/tablero`, `/arquitectura`, panel (Arquitectura), Telegram.
 - [ ] Hotspot del celular listo por si falla el internet del salón.
 
 ### Monitor del failover (en una terminal durante la demo)
@@ -64,7 +64,7 @@ Al pulsar *Detener JE* cambia `JE → JP` sin `SIN RESPUESTA`; con *Reactivar JE
 5. **Failover:** *Detener JE* → todo sigue por JP → *Reactivar JE* — **JE + JP**
 6. `bash servidor/ataques.sh` y pestaña **Seguridad** — **JP**
 7. Panel → **IA** → *Detectar campañas* — **JE**
-8. **Looker Studio** y pestaña **Ventas** — **JM**
+8. **Tablero** (`/tablero`) y pestaña **Ventas** — **JM**
 
 ### Si algo falla en vivo
 | Falla | Qué hacer |
@@ -72,7 +72,7 @@ Al pulsar *Detener JE* cambia `JE → JP` sin `SIN RESPUESTA`; con *Reactivar JE
 | Internet del salón | Hotspot del celular; JE está en la nube y no depende del salón |
 | JP `online:false` o `db:false` | En JP: `timedatectl`, `sudo systemctl restart cloudsql-proxy centinela` ([`12_PRUEBA_CON_JP.md`](12_PRUEBA_CON_JP.md) "Si algo falla"); si no sale, explicar el failover con el panel (pestaña Arquitectura) |
 | Lenovo apagado (IA) | No pasa nada: responde Gemini (se ve en la pestaña IA) — se puede contar como otro failover |
-| Looker no carga | Capturas |
+| El tablero dice "no disponible" | JE caído o BigQuery sin responder: mostrar capturas; el resto funciona por JP |
 | Se venció la sesión del panel | Volver a entrar (clave + Aegis) |
 
 ## 4 · Verificación final en el PC de mesa (auditoría + web moderna)

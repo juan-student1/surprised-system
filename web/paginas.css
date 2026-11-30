@@ -217,3 +217,74 @@ code { font-size: .9em; background: color-mix(in srgb, var(--linea) 55%, transpa
   .cinta-cta a { width: 100%; text-align: center; }
 }
 @media (prefers-reduced-motion: reduce) { .dg-linea.flujo { animation: none; } }
+
+/* =====================================================================
+   TABLERO (/tablero) · gráficos en SVG propio
+   Paleta categórica validada (skill dataviz, validate_palette.js) contra NUESTRAS superficies:
+   claro #FFFFFF y oscuro #161E33 → todos los chequeos PASS; en claro, naranja y aguamarina quedan
+   bajo 3:1 → por eso cada gráfico lleva leyenda visible y su tabla de datos.
+   ===================================================================== */
+.viz { --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+       --rejilla: color-mix(in srgb, var(--linea) 70%, transparent); }
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-tema="claro"])) .viz { --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; }
+}
+html[data-tema="oscuro"] .viz { --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263; }
+
+.panel { background: var(--superficie); border: 1px solid var(--linea); border-radius: var(--radio); padding: 18px 20px 14px; margin-top: 16px; }
+.panel-cab { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: baseline; justify-content: space-between; }
+.panel-cab h3 { margin: 0; font-size: 17px; }
+.panel-cab p { margin: 2px 0 0; color: var(--gris); font-size: 14px; }
+.panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.panel-grid > .panel { margin-top: 0; }
+.rango { display: inline-flex; border: 1px solid var(--linea); border-radius: 10px; overflow: hidden; }
+.rango button { border: 0; background: none; padding: 6px 12px; font: inherit; font-size: 13.5px; font-weight: 650; color: var(--gris); cursor: pointer; }
+.rango button[aria-pressed="true"] { background: var(--cobalto); color: #fff; }
+
+.leyenda-viz { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0 0; padding: 0; list-style: none; font-size: 13.5px; color: var(--tinta); }
+.leyenda-viz li { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda-viz i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.leyenda-viz i.linea { height: 0; border-top: 2px solid; border-radius: 0; width: 16px; }
+
+.grafico { position: relative; margin-top: 10px; }
+.grafico svg { display: block; width: 100%; height: auto; overflow: visible; }
+.g-eje { fill: var(--gris); font-size: 11.5px; font-variant-numeric: tabular-nums; }
+.g-rejilla { stroke: var(--rejilla); stroke-width: 1; }
+.g-base { stroke: var(--linea); stroke-width: 1; }
+.g-linea { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.g-punto { stroke: var(--superficie); stroke-width: 2; }
+.g-foco { fill: color-mix(in srgb, var(--cobalto) 8%, transparent); }
+.g-hit { fill: transparent; cursor: crosshair; }
+.vacio-viz { padding: 26px 0; text-align: center; color: var(--gris); font-size: 14.5px; }
+
+.tip { position: absolute; z-index: 5; pointer-events: none; min-width: 150px; padding: 9px 11px; border-radius: 10px;
+       background: var(--superficie); border: 1px solid var(--linea); box-shadow: 0 8px 24px rgb(0 0 0 / .18);
+       font-size: 13px; color: var(--tinta); }
+.tip b { display: block; margin-bottom: 4px; font-size: 13px; }
+.tip div { display: flex; align-items: center; gap: 7px; justify-content: space-between; }
+.tip span { display: inline-flex; align-items: center; gap: 6px; color: var(--gris); }
+.tip i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.tip strong { font-variant-numeric: tabular-nums; }
+
+.barras-h { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.barras-h li { display: grid; grid-template-columns: minmax(110px, 38%) minmax(0, 1fr) auto; gap: 10px; align-items: center; font-size: 14.5px; }
+.barras-h .et { overflow-wrap: anywhere; }
+.barras-h .et small { display: block; color: var(--gris); font-size: 12.5px; }
+.barras-h .pista { height: 12px; border-radius: 0 4px 4px 0; background: transparent; }
+.barras-h .relleno { height: 100%; min-width: 3px; border-radius: 0 4px 4px 0; background: var(--s1); }
+.barras-h .val { font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
+.barras-h .val small { color: var(--gris); font-weight: 500; margin-left: 4px; }
+.etiqueta-mini { display: inline-block; margin-left: 6px; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+                 color: var(--ambar); background: color-mix(in srgb, var(--ambar) 14%, transparent); }
+
+.ver-tabla { margin-top: 10px; font-size: 13.5px; }
+.ver-tabla summary { cursor: pointer; color: var(--cobalto); font-weight: 650; }
+.ver-tabla .tabla-scroll { margin-top: 8px; }
+.ver-tabla .tabla-doc { font-size: 13.5px; min-width: 0; }
+.ver-tabla .tabla-doc th, .ver-tabla .tabla-doc td { padding: 7px 12px; }
+
+.riesgo { display: flex; align-items: center; gap: 8px; }
+.riesgo .medidor { width: 64px; height: 6px; border-radius: 999px; background: color-mix(in srgb, var(--linea) 80%, transparent); overflow: hidden; }
+.riesgo .medidor i { display: block; height: 100%; border-radius: 999px; }
+.kpis .delta { display: block; margin-top: 4px; font-size: 12.5px; color: var(--gris); }
+.estado-datos { margin: 14px 0 0; font-size: 13.5px; color: var(--gris); }

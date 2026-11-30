@@ -3,6 +3,11 @@
 > Fase 4 · Responsable: **JE** (datos) con **JM** (presentación a clientes) y **JP** (página de seguridad).
 > Código: `servidor/app/centinela/exportar.py`, vistas en `analitica/vistas.sql`, script `nube/12_bigquery.sh`. Última revisión: 2026‑11‑25.
 
+## 0. Tablero oficial: `/tablero` (desde 2026‑11‑30)
+Se decidió **no usar Looker Studio** para la presentación: el tablero oficial es una página propia, **https://centinela.juan-gallego-sec.workers.dev/tablero**, que lee las mismas vistas `v_*` con `GET /api/analitica` (JE, API REST de BigQuery con la identidad `centinela-run`, caché de 1 h en memoria). Es más rápido, va con la identidad visual de Centinela, funciona en celular y no exige otra cuenta ni otro enlace. Código: `servidor/app/centinela/analitica.py`, `web/tablero.html`, `web/tablero.js`; pruebas en `tests/test_analitica.py`.
+
+Las fuentes de datos de Looker Studio ya creadas (11, "Centinela · …") quedan disponibles por si se quiere armar un informe aparte; §5 se conserva como referencia.
+
 ## 1. Cómo llegan los datos (y por qué así)
 
 ```mermaid
