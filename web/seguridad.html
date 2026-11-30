@@ -27,6 +27,7 @@
     <button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu">Menú</button>
     <div class="menu" id="menu" popover="auto">
       <a href="/">Consultar un número</a>
+      <a href="/tablero">Tablero</a>
       <a href="/arquitectura">Arquitectura</a>
       <a href="/seguridad" aria-current="page">Seguridad</a>
       <a href="/empresas">Empresas</a>
@@ -156,7 +157,7 @@
               <tr><th scope="row">Reporte de una llamada</th><td>Número reportado, tipo, descripción opcional, canal y un identificador anónimo de quien reporta (huella con sal, no la IP ni el nombre)</td><td>El número y su riesgo son públicos; quien reportó, nadie</td></tr>
               <tr><th scope="row">Llamada real recibida (app)</th><td>Número que llamó, nivel de riesgo y hora</td><td>Al público, siempre enmascarado (<code>+57 300 ••• 4567</code>); completo solo con la credencial del celular</td></tr>
               <tr><th scope="row">Solicitud de una empresa</th><td>Nombre, empresa, correo, teléfono y mensaje, con autorización expresa</td><td>Solo el equipo, en el panel con doble factor; se borran cuando lo pidan</td></tr>
-              <tr><th scope="row">Analítica</th><td>Solo conteos y tendencias agregadas, con números enmascarados</td><td>Tablero de Looker Studio; nunca acceso a producción</td></tr>
+              <tr><th scope="row">Analítica</th><td>Solo conteos y tendencias agregadas, con números enmascarados</td><td><a href="/tablero">Tablero público</a>; nunca acceso a producción</td></tr>
               <tr><th scope="row">Conversaciones con la IA</th><td>Se procesan en un equipo propio; la IA en la nube solo como respaldo, con datos anonimizados</td><td>No se usan para entrenar modelos de terceros</td></tr>
               <tr><th scope="row">Métricas de seguridad</th><td>Conteos de bloqueos por hora y tipo de ruta, sin direcciones IP</td><td>Equipo, en el panel</td></tr>
             </tbody>
@@ -229,7 +230,7 @@
     <p><b>Centinela</b> · Antes de contestar, sabe quién te llama.</p>
     <p>Hecho por JE, JP y JM · Ingeniería de Sistemas · Uniremington · 2026</p>
   </div>
-  <nav aria-label="Producto"><h2>Producto</h2><ul><li><a href="/">Consultar un número</a></li><li><a href="/#reportar">Reportar una llamada</a></li><li><a href="/#comunidad">Comunidad</a></li><li><a href="/#app">App Android</a></li></ul></nav>
+  <nav aria-label="Producto"><h2>Producto</h2><ul><li><a href="/">Consultar un número</a></li><li><a href="/#reportar">Reportar una llamada</a></li><li><a href="/tablero">Tablero</a></li><li><a href="/#app">App Android</a></li></ul></nav>
   <nav aria-label="Plataforma"><h2>Plataforma</h2><ul><li><a href="/arquitectura">Arquitectura</a></li><li><a href="/seguridad">Seguridad</a></li><li><a href="/arquitectura#estado">Estado en vivo</a></li><li><a href="https://github.com/juan-student1/surprised-system">Código en GitHub</a></li></ul></nav>
   <nav aria-label="Empresas"><h2>Empresas</h2><ul><li><a href="/empresas">Soluciones</a></li><li><a href="/empresas#planes">Planes</a></li><li><a href="/empresas#piloto">Piloto</a></li><li><a href="/#empresas">Hablar con ventas</a></li></ul></nav>
 </footer>

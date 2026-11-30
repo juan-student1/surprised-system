@@ -6,9 +6,9 @@
 
 [![CI](https://github.com/juan-student1/surprised-system/actions/workflows/ci.yml/badge.svg)](https://github.com/juan-student1/surprised-system/actions/workflows/ci.yml)
 
-| 🏗️ [**Arquitectura**](https://centinela.juan-gallego-sec.workers.dev/arquitectura) | 🔐 [**Seguridad**](https://centinela.juan-gallego-sec.workers.dev/seguridad) | 💼 [**Empresas**](https://centinela.juan-gallego-sec.workers.dev/empresas) |
-|---|---|---|
-| Estado en vivo, diagrama, tolerancia a fallos, 14 decisiones y costos · **JE** | Capas de defensa, STRIDE, OWASP API Top 10, privacidad y auditorías · **JP** | Soluciones por sector, planes, mercado y piloto de 30 días · **JM** |
+| 📈 [**Tablero**](https://centinela.juan-gallego-sec.workers.dev/tablero) | 🏗️ [**Arquitectura**](https://centinela.juan-gallego-sec.workers.dev/arquitectura) | 🔐 [**Seguridad**](https://centinela.juan-gallego-sec.workers.dev/seguridad) | 💼 [**Empresas**](https://centinela.juan-gallego-sec.workers.dev/empresas) |
+|---|---|---|---|
+| Tendencias, tipos de fraude, origen, top números, ataques bloqueados e IA, desde BigQuery · **JE + JM** | Estado en vivo, diagrama, tolerancia a fallos, 14 decisiones y costos · **JE** | Capas de defensa, STRIDE, OWASP API Top 10, privacidad y auditorías · **JP** | Soluciones por sector, planes, mercado y piloto de 30 días · **JM** |
 
 ---
 
@@ -47,7 +47,7 @@ flowchart LR
     JE -.->|"Tailscale"| IA["🧠 Ollama (local)"]
     JE -.->|"respaldo con topes"| GEM["✨ Vertex AI Gemini"]
     SCH["⏰ Cloud Scheduler<br/>OIDC"] --> JE
-    JE -->|"agregados anónimos · diario"| BQ[("📊 BigQuery")] --> LS["Looker Studio"]
+    JE -->|"agregados anónimos · diario"| BQ[("📊 BigQuery")] --> LS["📈 /tablero<br/>API con caché 1 h"]
 ```
 
 | Si se cae… | Qué pasa | El usuario nota |
@@ -75,7 +75,7 @@ gateway/             Cloudflare Worker: failover, límites, panel /admin (Resume
 web/                 Web pública + PWA
 nube/                Scripts de Google Cloud en orden (IAM, Cloud SQL, secretos, despliegue, Vertex, BigQuery)
 db/                  Esquema y migraciones (001‑005)
-analitica/           Vistas de BigQuery para Looker Studio
+analitica/           Vistas de BigQuery (las lee /api/analitica para el tablero)
 ia/                  Ollama y flujos de n8n (bot de Telegram y avisos)
 android/             App "Centinela llamadas"
 tests/               pytest · CI en .github/workflows/ci.yml
@@ -91,7 +91,7 @@ Reglas del repo (público, sin secretos; confirmación antes de tocar la nube; u
 | Pitch y guion de sustentación | [`docs/13_PITCH.md`](docs/13_PITCH.md) · checklist de la expo [`docs/18_EXPO.md`](docs/18_EXPO.md) |
 | Arquitectura en la nube (Cloud Run, Cloud SQL, IAM) | [`docs/15_CLOUD_RUN_CLOUD_SQL_IAM.md`](docs/15_CLOUD_RUN_CLOUD_SQL_IAM.md) |
 | IA híbrida (Ollama + Vertex AI Gemini) | [`docs/16_VERTEX_AI.md`](docs/16_VERTEX_AI.md) |
-| Analítica (BigQuery + Looker Studio) | [`docs/17_LOOKER_STUDIO.md`](docs/17_LOOKER_STUDIO.md) |
+| Analítica (BigQuery + [tablero](https://centinela.juan-gallego-sec.workers.dev/tablero)) | [`docs/17_LOOKER_STUDIO.md`](docs/17_LOOKER_STUDIO.md) §0 |
 | Auditoría de seguridad | [`docs/14_AUDITORIA_Y_MEJORAS.md`](docs/14_AUDITORIA_Y_MEJORAS.md) |
 | Roles | [JE · Arquitectura](docs/roles/JE_ARQUITECTURA.md) · [JP · Seguridad](docs/roles/JP_SEGURIDAD.md) · [JM · Ventas](docs/roles/JM_VENTAS.md) |
 | Plan maestro e historia | [`docs/00_PLAN_MAESTRO.md`](docs/00_PLAN_MAESTRO.md) |

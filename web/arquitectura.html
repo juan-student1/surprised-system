@@ -27,6 +27,7 @@
     <button class="menu-btn" type="button" popovertarget="menu" aria-controls="menu">Menú</button>
     <div class="menu" id="menu" popover="auto">
       <a href="/">Consultar un número</a>
+      <a href="/tablero">Tablero</a>
       <a href="/arquitectura" aria-current="page">Arquitectura</a>
       <a href="/seguridad">Seguridad</a>
       <a href="/empresas">Empresas</a>
@@ -115,7 +116,7 @@
         <figure class="diagrama-marco">
           <svg viewBox="0 0 1000 570" role="img" aria-labelledby="dg-tit dg-desc">
             <title id="dg-tit">Arquitectura de Centinela</title>
-            <desc id="dg-desc">Los usuarios (web, Telegram y app Android) llegan al gateway de Cloudflare. El gateway envía primero al nodo JE en Cloud Run y, si falla, al nodo JP en otra red. Ambos usan Cloud SQL con identidad IAM. Cloud Scheduler mantiene a JE con un latido firmado. La IA local corre en el Lenovo por Tailscale y Vertex AI es el respaldo. Los datos agregados van a BigQuery y Looker Studio.</desc>
+            <desc id="dg-desc">Los usuarios (web, Telegram y app Android) llegan al gateway de Cloudflare. El gateway envía primero al nodo JE en Cloud Run y, si falla, al nodo JP en otra red. Ambos usan Cloud SQL con identidad IAM. Cloud Scheduler mantiene a JE con un latido firmado. La IA local corre en el Lenovo por Tailscale y Vertex AI es el respaldo. Los datos agregados van a BigQuery y de ahí al tablero público.</desc>
             <defs>
               <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10z" class="dg-flecha"/></marker>
             </defs>
@@ -176,7 +177,7 @@
             <rect class="dg-caja" x="825" y="55" width="150" height="72" rx="10"/><text class="dg-t" x="900" y="85" text-anchor="middle">BigQuery</text><text class="dg-s" x="900" y="105" text-anchor="middle">analítica anónima</text>
             <rect class="dg-caja" x="420" y="165" width="175" height="62" rx="10"/><text class="dg-t" x="507" y="191" text-anchor="middle">Cloud Scheduler</text><text class="dg-s" x="507" y="209" text-anchor="middle">latido firmado · 1 min</text>
             <rect class="dg-caja" x="640" y="165" width="150" height="62" rx="10"/><text class="dg-t" x="715" y="191" text-anchor="middle">Vertex AI</text><text class="dg-s" x="715" y="209" text-anchor="middle">Gemini · con topes</text>
-            <rect class="dg-caja" x="825" y="165" width="150" height="62" rx="10"/><text class="dg-t" x="900" y="191" text-anchor="middle">Looker Studio</text><text class="dg-s" x="900" y="209" text-anchor="middle">tablero de tendencias</text>
+            <rect class="dg-caja" x="825" y="165" width="150" height="62" rx="10"/><text class="dg-t" x="900" y="191" text-anchor="middle">Tablero /tablero</text><text class="dg-s" x="900" y="209" text-anchor="middle">API con caché de 1 h</text>
             <rect class="dg-caja" x="420" y="265" width="175" height="62" rx="10"/><text class="dg-t" x="507" y="291" text-anchor="middle">Secret Manager</text><text class="dg-s" x="507" y="309" text-anchor="middle">un permiso por secreto</text>
             <rect class="dg-caja" x="640" y="265" width="335" height="62" rx="10"/><text class="dg-t" x="807" y="291" text-anchor="middle">IAM · cuentas de servicio</text><text class="dg-s" x="807" y="309" text-anchor="middle">una por función · privilegio mínimo</text>
 
@@ -243,7 +244,7 @@
               <tr><th scope="row">Datos</th><td>Cloud SQL · PostgreSQL 17 + SQLite local</td><td>Acceso solo por identidad; modo degradado si la base falla</td></tr>
               <tr><th scope="row">Tareas</th><td>Cloud Scheduler + tokens OIDC</td><td>Latido cada minuto sin contraseñas compartidas</td></tr>
               <tr><th scope="row">IA</th><td>Ollama (modelo <code>centinela</code>) + Vertex AI Gemini Flash</td><td>Privada por defecto; nube solo de respaldo y con topes de gasto</td></tr>
-              <tr><th scope="row">Analítica</th><td>BigQuery + Looker Studio</td><td>Tendencias con datos agregados y anónimos; producción aislada</td></tr>
+              <tr><th scope="row">Analítica</th><td>BigQuery + <a href="/tablero">tablero propio</a> (API con caché)</td><td>Tendencias con datos agregados y anónimos; producción aislada</td></tr>
               <tr><th scope="row">Automatización</th><td>n8n + Telegram Bot API</td><td>Bot y avisos diarios sin código a la medida</td></tr>
               <tr><th scope="row">Identidad y secretos</th><td>IAM + Secret Manager</td><td>Una cuenta por función y un permiso por secreto</td></tr>
               <tr><th scope="row">Clientes</th><td>Web PWA (HTML, CSS y JS sin framework) · app Android (Kotlin)</td><td>Rápida, instalable, funciona sin internet; aviso al entrar la llamada</td></tr>
@@ -343,7 +344,7 @@
           </details>
           <details>
             <summary><span class="id">ADR‑014</span>Analítica en BigQuery con exportación diaria</summary>
-            <dl><dt>Decisión</dt><dd>Una vez al día JE calcula agregados y los carga en BigQuery; Looker Studio lee vistas, nunca la base de producción.</dd>
+            <dl><dt>Decisión</dt><dd>Una vez al día JE calcula agregados y los carga en BigQuery; el <a href="/tablero">tablero</a> lee esas vistas por la API (con caché de 1 h), nunca la base de producción.</dd>
               <dt>A favor</dt><dd>Costo cero, producción aislada, nada personal sale de la base.</dd>
               <dt>En contra</dt><dd>Hasta un día de retraso (suficiente para tendencias).</dd></dl>
           </details>
@@ -362,7 +363,7 @@
               <tr><th scope="row">Cloud Scheduler</th><td>Latido + exportación diaria</td><td class="num">0</td></tr>
               <tr><th scope="row">Secret Manager</th><td>~10 secretos</td><td class="num">≈ 0,60</td></tr>
               <tr><th scope="row">Vertex AI (Gemini)</th><td>Solo de respaldo y con topes</td><td class="num">≈ 0,80 (máx. ≈ 20)</td></tr>
-              <tr><th scope="row">BigQuery + Looker Studio</th><td>Dentro del nivel gratuito</td><td class="num">0</td></tr>
+              <tr><th scope="row">BigQuery + tablero</th><td>Dentro del nivel gratuito (consultas con caché de 1 h)</td><td class="num">0</td></tr>
               <tr><th scope="row">Cloudflare, Tailscale, n8n, Telegram</th><td>Planes gratuitos o autohospedados</td><td class="num">0</td></tr>
             </tbody>
             <tfoot><tr><td colspan="2">Total de nube</td><td class="num">≈ 11–12</td></tr></tfoot>
@@ -390,7 +391,7 @@
     <p><b>Centinela</b> · Antes de contestar, sabe quién te llama.</p>
     <p>Hecho por JE, JP y JM · Ingeniería de Sistemas · Uniremington · 2026</p>
   </div>
-  <nav aria-label="Producto"><h2>Producto</h2><ul><li><a href="/">Consultar un número</a></li><li><a href="/#reportar">Reportar una llamada</a></li><li><a href="/#comunidad">Comunidad</a></li><li><a href="/#app">App Android</a></li></ul></nav>
+  <nav aria-label="Producto"><h2>Producto</h2><ul><li><a href="/">Consultar un número</a></li><li><a href="/#reportar">Reportar una llamada</a></li><li><a href="/tablero">Tablero</a></li><li><a href="/#app">App Android</a></li></ul></nav>
   <nav aria-label="Plataforma"><h2>Plataforma</h2><ul><li><a href="/arquitectura">Arquitectura</a></li><li><a href="/seguridad">Seguridad</a></li><li><a href="/arquitectura#estado">Estado en vivo</a></li><li><a href="https://github.com/juan-student1/surprised-system">Código en GitHub</a></li></ul></nav>
   <nav aria-label="Empresas"><h2>Empresas</h2><ul><li><a href="/empresas">Soluciones</a></li><li><a href="/empresas#planes">Planes</a></li><li><a href="/empresas#piloto">Piloto</a></li><li><a href="/#empresas">Hablar con ventas</a></li></ul></nav>
 </footer>

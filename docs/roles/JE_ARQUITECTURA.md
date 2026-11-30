@@ -26,7 +26,7 @@ flowchart LR
         VTX["✨ Vertex AI<br/>Gemini Flash · respaldo a demanda"]
         BQ[("📊 BigQuery<br/>centinela_analitica")]
     end
-    LS["Looker Studio"]
+    LS["📈 /tablero<br/>API /api/analitica (caché 1 h)"]
 
     subgraph JPV["VM de JP"]
         JP["🟠 JP · respaldo<br/>API + Auth Proxy"]
@@ -122,6 +122,7 @@ Formato corto: **contexto → decisión → consecuencias**. Estado: ✅ vigente
 - **Contexto:** Cloud SQL tiene conector obligatorio (correcto: Looker no debe entrar a producción) y el profesor/JM necesitan un panel explicado.
 - **Decisión:** Cloud Scheduler (OIDC) → `POST /tareas/exportar` una vez al día → JE recalcula agregados y los sube con *load jobs* `WRITE_TRUNCATE` (gratis, idempotente) a `centinela_analitica`; vistas `v_*` para Looker Studio. `centinela-run` con `bigquery.dataEditor` **solo en el dataset** y `bigquery.jobUser`. Detalle: [`17_LOOKER_STUDIO.md`](../17_LOOKER_STUDIO.md).
 - **Consecuencias:** + costo 0 (nivel gratis); + producción aislada; + nada personal sale de Cloud SQL (números enmascarados, solo conteos). − Datos con hasta un día de retraso (suficiente para tendencias).
+- **Actualización 2026‑11‑30:** en vez de Looker Studio, un **tablero propio** (`/tablero`) lee las vistas por `GET /api/analitica` (misma identidad `centinela-run`, API REST de BigQuery, sin librerías nuevas) con caché de 1 h en el nodo → más rápido, con la identidad de Centinela y dentro de la misma CSP. JP no tiene BigQuery (responde 404) y el tablero lo indica sin afectar al resto.
 
 ## 3. Costos mensuales estimados
 

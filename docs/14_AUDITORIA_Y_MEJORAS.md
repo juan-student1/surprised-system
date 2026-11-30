@@ -136,3 +136,7 @@ Lo que pide `18_EXPO.md` §4. Todo de solo lectura contra el código, y contra *
 | Cabeceras en vivo | CSP, HSTS, XFO, nosniff, Referrer‑Policy | **Real (aviso menor)**: faltaban `Permissions-Policy` y `Cross-Origin-Opener-Policy` | Agregadas en el gateway y en `web/_headers` |
 | Lighthouse (escritorio y celular), Mozilla Observatory, SSL Labs, PWA en DevTools | Pendiente | — | Se corren en el navegador de Juan (Chrome headless no arranca en este equipo) |
 
+**Después del despliegue de PR #12 (2026‑11‑27):** `ataques.sh` corregido → **9 de 9** como se esperaba (413 · 401 · inyección sin efecto · 401×5 y 429 · 6 cabeceras · 403 directo a JE · 404 internas · 200×3 y 429 en leads · flood con 101 `429` y el servicio en pie). En producción: CSP, HSTS, XFO, nosniff, Referrer‑Policy, **Permissions‑Policy** y **COOP**.
+
+**Tablero `/tablero` (2026‑11‑30):** nueva ruta pública `GET /api/analitica` — solo lectura de vistas agregadas y enmascaradas; SQL armado solo con constantes (probado); caché de 1 h (BigQuery como máximo ~24 veces al día); pasa por la puerta única (403 directo al nodo, probado); 404 en JP, 503 si BigQuery falla. 8 pruebas nuevas (130 en total).
+
