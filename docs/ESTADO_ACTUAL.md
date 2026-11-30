@@ -1,7 +1,7 @@
 # Estado actual de CENTINELA
 
 > Tablero vivo. **Se actualiza al final de cada sesión** (en cualquiera de los dos equipos) con commit y push.
-> Última actualización: **2026‑11‑30** · rama: `feat/tablero-analitica` · **expo: martes 2026‑12‑01** → [`18_EXPO.md`](18_EXPO.md)
+> Última actualización: **2026‑11‑30** (tarde) · rama: `fix/tablero-cache` · **expo: martes 2026‑12‑01** → [`18_EXPO.md`](18_EXPO.md)
 
 ## Hecho ✅
 | Qué | Cuándo | Responsable |
@@ -46,6 +46,7 @@
 2. Opcional: Lighthouse/Observatory en el navegador (doc 14).
 
 ## Notas de la última sesión
+- 2026‑11‑30 tarde: PR #13 mergeado; `gcloud` instalado en el PC de mesa (SDK oficial en `~/.local/share/google-cloud-sdk`, sin sudo) con login de Juan; JE desplegado (`centinela-je-00012`) y `/api/analitica` con datos reales. Hallazgo: con la caché vacía las 10 consultas seguidas tardaban > 6 s → el gateway marcaba a JE caído 30 s (todo el sitio afectado si JP está apagado). Corregido en `fix/tablero-cache`: consultas en paralelo, copia vigente con refresco en segundo plano, el latido mantiene la caché caliente y `/api/analitica` cuenta como ruta lenta en el gateway.
 - Sesión 2026‑11‑30 (PC de mesa): Juan decidió no usar Looker Studio (quedan las 11 fuentes de datos creadas). Tablero propio `/tablero` con `GET /api/analitica` (BigQuery REST + caché 1 h), gráficos SVG propios con la paleta validada (skill dataviz), probado con jsdom (sin errores) y 8 tests nuevos (130).
 - Sesión 2026‑11‑27 (PC de mesa): PR #11 mergeado y desplegado (apartados por rol en producción). Tarea A: herramientas de código limpias; `ataques.sh` tenía dos fallas del guion (orden del flood y fuerza bruta sin `Sec-Fetch-Site`), corregidas; se agregan `Permissions-Policy` y COOP. `shellcheck` no está instalado en el sistema: se usó `shellcheck-py` en un venv. Chrome headless no arranca en el PC de mesa (Lighthouse por DevTools).
 - Sesión 2026‑11‑26 noche (PC de mesa): apartados profesionales por rol en la web (páginas estáticas servidas por el mismo Worker, misma CSP, sin dependencias nuevas): `web/arquitectura.html`, `web/seguridad.html`, `web/empresas.html`, `web/paginas.css`, `web/paginas.js`. La página de seguridad es pública: describe controles sin detalles explotables.

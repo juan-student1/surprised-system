@@ -611,7 +611,9 @@ async function vivo(n, ms = TIMEOUT_MS) {
 }
 
 async function proxy(req, env, url, ctx) {
-  const esLento = url.pathname.startsWith("/api/chat") || url.pathname.startsWith("/api/bot");
+  // Lentas: el chat/bot (IA) y la analítica (BigQuery la primera vez). Tienen tiempo máximo mayor,
+  // así un timeout de estas rutas no marca a JE como caído para todo el sitio.
+  const esLento = url.pathname.startsWith("/api/chat") || url.pathname.startsWith("/api/bot") || url.pathname === "/api/analitica";
 
   let cuerpo;
   if (!["GET", "HEAD"].includes(req.method)) {

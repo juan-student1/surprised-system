@@ -102,3 +102,29 @@ def test_una_vista_caida_no_tumba_el_tablero(cliente, gw, bq, monkeypatch):
 def test_bigquery_caido_responde_503(cliente, gw, bq, monkeypatch):
     monkeypatch.setattr(analitica.httpx, "post", lambda *a, **k: _Resp({}, 500))
     assert cliente.get("/api/analitica", headers=gw).status_code == 503
+
+
+def test_copia_vencida_se_entrega_y_se_refresca_en_fondo(bq):
+    import time
+    analitica.datos_tablero()                       # primera vez: calcula (10 consultas)
+    analitica._cache["t"] = 0.0                     # la copia "vence"
+    viejo = analitica._cache["datos"]
+    assert analitica.datos_tablero() is viejo       # se entrega la anterior al instante
+    for _ in range(100):                            # y se refresca en segundo plano
+        if not analitica._estado["refrescando"]:
+            break
+        time.sleep(0.02)
+    assert analitica._cache["datos"] is not viejo and len(bq) == 2 * len(analitica.CONSULTAS)
+
+
+def test_latido_calienta_la_cache(bq):
+    assert analitica.calentar() is True             # vacía → la llena
+    assert analitica.calentar() is False            # recién llena → no consulta de nuevo
+    analitica._cache["t"] -= analitica.CACHE_SEG - 60   # a 1 min de vencer → la renueva
+    assert analitica.calentar() is True
+    assert len(bq) == 2 * len(analitica.CONSULTAS)
+
+
+def test_sin_bigquery_calentar_no_hace_nada(monkeypatch):
+    monkeypatch.setattr(analitica, "BQ_PROYECTO", "")
+    assert analitica.calentar() is False
