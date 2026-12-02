@@ -1,7 +1,7 @@
 # Estado actual de CENTINELA
 
 > Tablero vivo. **Se actualiza al final de cada sesión** (en cualquiera de los dos equipos) con commit y push.
-> Última actualización: **2026‑11‑30** (tarde) · rama: `fix/tablero-cache` · **expo: martes 2026‑12‑01** → [`18_EXPO.md`](18_EXPO.md)
+> Última actualización: **2026‑12‑01** · rama: `docs/cierre-nube` · **🔚 Proyecto cerrado: Google Cloud borrado** → [`19_CIERRE_NUBE.md`](19_CIERRE_NUBE.md)
 
 ## Hecho ✅
 | Qué | Cuándo | Responsable |
@@ -23,29 +23,21 @@
 | Verificación de código (Tarea A): gitleaks 0, trivy 0, pytest 122/122, ruff y shellcheck sin avisos; semgrep solo falsos positivos (doc 14) | 2026‑11‑27 | JE |
 | Cabeceras `Permissions-Policy` y COOP + `ataques.sh` corregido (PR #12, desplegado, 9/9) | 2026‑11‑27 | JE |
 
-## En curso 🔄
-| Qué | Rama / PR | Responsable |
-|---|---|---|
-| **Tablero propio `/tablero`** (reemplaza a Looker Studio): `GET /api/analitica` lee las vistas de BigQuery con caché de 1 h; página con cifras, tendencia, fraude, origen, top números, clúster, seguridad, IA y costos | `feat/tablero-analitica` | JE |
+## 🔚 Cierre (2026‑12‑01)
+Después de la expo se borraron **todos los proyectos de Google Cloud** de la cuenta (`centinela`, `agrocloud-je-jm-jp` y los
+*My First Project* / *Default Gemini Project*) para dejar de pagar y pedir el reembolso. Inventario, forma de borrado y cómo
+volver a levantarlo: [`19_CIERRE_NUBE.md`](19_CIERRE_NUBE.md). El Worker de Cloudflare se deja (gratis), pero sin API.
 
 ## Pendiente ⏳
-| # | Qué | Origen | Responsable | Bloquea |
-|---|---|---|---|---|
-| 1 | **Desplegar el tablero:** merge del PR, `nube/05_desplegar.sh` (JE, Cloud Shell) y `npx wrangler deploy`, con ok de Juan | 2026‑11‑30 | JE | Expo |
-| 2 | **Verificación final en el PC de mesa**: `auditar .`, Lighthouse, Observatory (`18_EXPO.md` §4); hallazgos a doc 14 | Fase 5 | JE | Expo |
-| 4 | Borrar el lead de prueba #1; correo de JP para `09_lectura_jp.sh` (opcional) | Fase 2 | JE | — |
-| 5 | C6: ACL de Tailscale con `tag:centinela-run` + llave con tag + `TS_TAGS=… nube/05_desplegar.sh` | doc 15 §2.6 | JE | — |
-| 6 | B3: quitar el token por URL en `/api/llamada`; B5: Rate Limiting de Cloudflare para `/api/chat` y `/api/leads` | doc 14 | JP | — |
-| 7 | B4: revisar correo noreply en el Lenovo; `chat_id` como variable en n8n | doc 14 | JE | — |
-| 8 | API con llave por empresa — solo cuando haya un piloto | `JM_VENTAS.md` §6 | JE | — |
-| 9 | **Cierre del curso:** revocar token del bot, llave JSON de `centinela-jp`, llave de Tailscale, roles de lectura de JP; cerrar proyecto GCP | doc 00 §7 | JE | Diciembre |
-
-## ▶️ Próxima sesión (empezar aquí)
-**Expo: martes 2026‑12‑01.** Falta:
-1. **Desplegar el tablero:** merge de `feat/tablero-analitica`; en Cloud Shell `cd ~/surprised-system && git pull && bash nube/05_desplegar.sh` (JE con `/api/analitica`); luego `cd gateway && npx wrangler deploy` (página `/tablero`). Comprobar `/tablero` en escritorio y celular.
-2. Opcional: Lighthouse/Observatory en el navegador (doc 14).
+| # | Qué | Responsable |
+|---|---|---|
+| 1 | Pedir el reembolso a Google Cloud (soporte de facturación) | Juan |
+| 2 | Revocar el token del bot de Telegram (BotFather) y las llaves de Tailscale cuando ya no se usen | Juan |
+| 3 | JP: apagar su VM y borrar `/etc/centinela/sa-jp.json` (la cuenta ya no existe) | JP |
+| — | Pub/Sub (pedido del profe): quedó diseñado pero **no se implementó** antes del cierre | — |
 
 ## Notas de la última sesión
+- 2026‑12‑01: expo hecha; cierre de la nube (doc 19). Repos `surprised-system` y `agrocloud` al día en GitHub antes de borrar.
 - 2026‑11‑30 tarde: PR #13 mergeado; `gcloud` instalado en el PC de mesa (SDK oficial en `~/.local/share/google-cloud-sdk`, sin sudo) con login de Juan; JE desplegado (`centinela-je-00012`) y `/api/analitica` con datos reales. Hallazgo: con la caché vacía las 10 consultas seguidas tardaban > 6 s → el gateway marcaba a JE caído 30 s (todo el sitio afectado si JP está apagado). Corregido en `fix/tablero-cache`: consultas en paralelo, copia vigente con refresco en segundo plano, el latido mantiene la caché caliente y `/api/analitica` cuenta como ruta lenta en el gateway.
 - Sesión 2026‑11‑30 (PC de mesa): Juan decidió no usar Looker Studio (quedan las 11 fuentes de datos creadas). Tablero propio `/tablero` con `GET /api/analitica` (BigQuery REST + caché 1 h), gráficos SVG propios con la paleta validada (skill dataviz), probado con jsdom (sin errores) y 8 tests nuevos (130).
 - Sesión 2026‑11‑27 (PC de mesa): PR #11 mergeado y desplegado (apartados por rol en producción). Tarea A: herramientas de código limpias; `ataques.sh` tenía dos fallas del guion (orden del flood y fuerza bruta sin `Sec-Fetch-Site`), corregidas; se agregan `Permissions-Policy` y COOP. `shellcheck` no está instalado en el sistema: se usó `shellcheck-py` en un venv. Chrome headless no arranca en el PC de mesa (Lighthouse por DevTools).
