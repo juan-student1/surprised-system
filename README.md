@@ -2,7 +2,9 @@
 
 **Centinela identifica llamadas de estafa y spam en Colombia con lo que ya sabe la comunidad:** cada reporte protege a la siguiente persona, y te avisa **antes de contestar**.
 
-**👉 Pruébalo en vivo:** https://centinela.juan-gallego-sec.workers.dev
+> 🔚 **Proyecto cerrado el 2026‑12‑01:** la nube de Google Cloud se borró al terminar el curso. La web sigue publicada, pero sin API. Este repo es la copia completa; cómo volver a levantarlo: [`docs/19_CIERRE_NUBE.md`](docs/19_CIERRE_NUBE.md).
+
+**Web (sin API desde el cierre):** https://centinela.juan-gallego-sec.workers.dev
 
 [![CI](https://github.com/juan-student1/surprised-system/actions/workflows/ci.yml/badge.svg)](https://github.com/juan-student1/surprised-system/actions/workflows/ci.yml)
 

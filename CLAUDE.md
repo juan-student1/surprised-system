@@ -14,6 +14,8 @@ reportes de la comunidad, puntaje de riesgo e IA local. Proyecto de Ingeniería 
 | **JP** | Seguridad | Nodo de respaldo (VM de JP), auditoría, amenazas |
 | **JM** | Ventas | Mercado, propuesta de valor, pitch y demo |
 
+> 🔚 **Cerrado el 2026‑12‑01:** Google Cloud borrado (ver `docs/19_CIERRE_NUBE.md`). Lo de abajo describe cómo era.
+
 **Repo público:** `juan-student1/surprised-system`. **En vivo:** https://centinela.juan-gallego-sec.workers.dev
 
 ## Arquitectura actual (2026‑11)
@@ -91,4 +93,4 @@ cd gateway && npx wrangler dev                      # local
 | `db/` | Esquema y migraciones de Postgres |
 | `android/` | App "Centinela llamadas" |
 | `tests/` | pytest de la API |
-| `docs/` | Guías numeradas 00‑18 + `ESTADO_ACTUAL.md` + `roles/` |
+| `docs/` | Guías numeradas 00‑19 + `ESTADO_ACTUAL.md` + `roles/` |
